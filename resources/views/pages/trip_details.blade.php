@@ -320,7 +320,7 @@
                     Trip Items
                     @if($selectedRouteId)
                         <span class="ms-2 text-muted small">
-                            Route: {{ $route_name }} | Items: {{ $tripItems->count() }}
+                            Route: {{ $route_name }} | Items: {{ $tripItems->count() }} | {{ \Carbon\Carbon::parse($selectedDate)->format('d-m-Y') }}
                         </span>
                     @endif
                 </div>
