@@ -123,6 +123,18 @@
         @if(session('success'))
             <div class="alert alert-success">{{ session('success') }}</div>
         @endif
+        @if(session('error'))
+            <div class="alert alert-danger">{{ session('error') }}</div>
+        @endif
+        @if($errors->any())
+            <div class="alert alert-danger">
+                <ul class="mb-0">
+                    @foreach($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
         <div class="row mb-3">
             <div class="col-md-4">
                 <input type="text" id="customerSearch" class="form-control" placeholder="Search by Customer Name...">
@@ -144,8 +156,24 @@
             $currentSalesman = null;
             $serial = 1;
         @endphp
-        <form method="POST" action="{{ route('bulk-sale-update') }}">
+        <form method="POST" action="{{ route('sales-report.preview.store') }}">
             @csrf
+            @foreach((array) request('salesmen') as $selectedSalesman)
+                <input type="hidden" name="filter_salesmen[]" value="{{ $selectedSalesman }}">
+            @endforeach
+            @foreach(array_filter((array) request('beat_ids')) as $selectedBeatId)
+                <input type="hidden" name="filter_beat_ids[]" value="{{ $selectedBeatId }}">
+            @endforeach
+            @if(request()->filled('from_date'))
+                <input type="hidden" name="from_date" value="{{ request('from_date') }}">
+            @endif
+            @if(request()->filled('to_date'))
+                <input type="hidden" name="to_date" value="{{ request('to_date') }}">
+            @endif
+            @if(request()->filled('sort'))
+                <input type="hidden" name="sort" value="{{ request('sort') }}">
+            @endif
+            <div id="denominationHiddenFields"></div>
             <div id="printArea">
                 @if($selectedBeats->isNotEmpty())
                     <div class="text-center mb-3 print-beat-heading">
@@ -223,27 +251,27 @@
                                 <td>
                                     <input type="number" class="form-control"
                                         name="sales[{{ $sale->id }}][cd]"
-                                        value=""
+                                        value="{{ old('sales.'.$sale->id.'.cd') }}"
                                         max="{{ $sale->amount }}"
                                         oninput="validateMax(this, {{ $sale->latest_balance }}); updateBalance({{ $sale->id }}, {{ $sale->latest_balance }})">
                                 </td>
                                 <td>
                                     <input type="number" class="form-control"
                                         name="sales[{{ $sale->id }}][product_return]"
-                                        value=""
+                                        value="{{ old('sales.'.$sale->id.'.product_return') }}"
                                         max="{{ $sale->amount }}"
                                         oninput="validateMax(this, {{ $sale->latest_balance }}); updateBalance({{ $sale->id }}, {{ $sale->latest_balance }})">
                                 </td>
                                 <td class="amount-col">
                                     <input type="number" class="form-control"
                                         name="sales[{{ $sale->id }}][online_payment]"
-                                        value=""
+                                        value="{{ old('sales.'.$sale->id.'.online_payment') }}"
                                         oninput="updateBalance({{ $sale->id }}, {{ $sale->latest_balance }})">
                                 </td>
                                 <td class="amount-col">
                                     <input type="number" class="form-control"
                                         name="sales[{{ $sale->id }}][amount_received]"
-                                        value=""
+                                        value="{{ old('sales.'.$sale->id.'.amount_received') }}"
                                         oninput="updateBalance({{ $sale->id }}, {{ $sale->latest_balance }})">
                                 </td>
                                 <td class="balance-col">
@@ -411,7 +439,7 @@
         }
 
         document.addEventListener('DOMContentLoaded', function() {
-            const form = document.querySelector('form[action="{{ route('bulk-sale-update') }}"]');
+            const form = document.querySelector('form[action="{{ route('sales-report.preview.store') }}"]');
             const PrevTotalAmount = {{ $totalAmountReceived}};
 
             form.addEventListener('submit', function(e) {
@@ -428,7 +456,26 @@
                     document.getElementById('denominationError').classList.remove('d-none');
                 } else {
                     document.getElementById('denominationError').classList.add('d-none');
+                    const denomIds = ['den10','den20','den50','den100','den200','den500','den2000','den_coins','den_others'];
+                    const container = form.querySelector('#denominationHiddenFields');
+                    container.innerHTML = '';
+                    denomIds.forEach(function(id) {
+                        const source = document.getElementById(id);
+                        const hidden = document.createElement('input');
+                        hidden.type = 'hidden';
+                        hidden.name = 'denomination[' + id + ']';
+                        hidden.value = source && source.value !== '' ? source.value : 0;
+                        container.appendChild(hidden);
+                    });
                     form.submit();
+                }
+            });
+
+            document.querySelectorAll('input.balance').forEach(function(input) {
+                const saleId = input.id.replace('balance-', '');
+                const amount = parseFloat(input.dataset.amount) || 0;
+                if (saleId) {
+                    updateBalance(saleId, amount);
                 }
             });
         });

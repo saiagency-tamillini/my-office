@@ -35,6 +35,9 @@ Route::middleware(['auth'])->group(function () {
 
     Route::post('bulk-update', [PartySaleController::class, 'bulkUpdate'])->name('bulk-update');
     Route::post('bulk-sale-update', [SalesmanController::class, 'bulkSaleUpdate'])->name('bulk-sale-update');
+    Route::post('sales-report/preview', [SalesmanController::class, 'storeSalesReportPreview'])->name('sales-report.preview.store');
+    Route::get('sales-report/preview', [SalesmanController::class, 'showSalesReportPreview'])->name('sales-report.preview');
+    Route::get('sales-report/preview/excel', [SalesmanController::class, 'downloadSalesReportPreviewExcel'])->name('sales-report.preview.excel');
     Route::get('party-sales-download', [PartySaleController::class, 'download'])->name('party-sales.download');
     Route::resource('party-sales', PartySaleController::class);
 

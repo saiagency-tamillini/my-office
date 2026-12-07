@@ -16,14 +16,19 @@ use PhpOffice\PhpSpreadsheet\Style\Fill;
 use PhpOffice\PhpSpreadsheet\Style\Alignment;
 use Barryvdh\DomPDF\Facade\Pdf;
 use App\Services\SalesReportService;
+use App\Services\SalesReportPreviewService;
 
 class SalesmanController extends Controller
 {
     protected $salesReportService;
+    protected $salesReportPreviewService;
 
-    public function __construct(SalesReportService $salesReportService)
-    {
+    public function __construct(
+        SalesReportService $salesReportService,
+        SalesReportPreviewService $salesReportPreviewService
+    ) {
         $this->salesReportService = $salesReportService;
+        $this->salesReportPreviewService = $salesReportPreviewService;
     }
 
     public function index()
@@ -196,53 +201,47 @@ class SalesmanController extends Controller
             // return Excel::download(new SalesReportExport($sales), 'sales_report.xlsx');
     }
 
+    public function storeSalesReportPreview(Request $request)
+    {
+        $this->salesReportPreviewService->buildAndStore($request);
+
+        return redirect()->route('sales-report.preview');
+    }
+
+    public function showSalesReportPreview()
+    {
+        $preview = $this->salesReportPreviewService->getPayload();
+        if (!$preview) {
+            return redirect()
+                ->route('reportTable')
+                ->with('error', 'Your preview has expired. Please enter the report again.');
+        }
+
+        return view('pages.salesman.sales_report_preview', compact('preview'));
+    }
+
+    public function downloadSalesReportPreviewExcel()
+    {
+        $preview = $this->salesReportPreviewService->getPayload();
+        if (!$preview) {
+            return redirect()
+                ->route('reportTable')
+                ->with('error', 'Your preview has expired. Please enter the report again.');
+        }
+
+        return $this->salesReportPreviewService->streamExcel($preview);
+    }
+
     public function bulkSaleUpdate(Request $request)
     {
-        // dd($request->all());
-        foreach ($request->sales as $id => $data) {
-            $sale = PartySale::find($id);
-            if (!$sale) {
-                continue;
-            }
+        $preview = $this->salesReportPreviewService->getPayload();
+        $filters = $preview['filters'] ?? [];
 
+        $this->salesReportPreviewService->saveFromPreview($request);
 
-            $changedFields = [];
-
-            if (isset($data['cd']) && $data['cd'] !== '') {
-                $changedFields['cd'] = $data['cd'];
-            }
-
-            if (isset($data['product_return']) && $data['product_return'] !== '') {
-                $changedFields['product_return'] = $data['product_return'];
-            }
-
-            if (isset($data['online_payment']) && $data['online_payment'] !== '') {
-                $changedFields['online_payment'] = $data['online_payment'];
-            }
-
-            if (isset($data['amount_received']) && $data['amount_received'] !== '') {
-                $changedFields['amount_received'] = $data['amount_received'];
-            }
-            if (!empty($changedFields)) {
-                // dd($changedFields);
-                // dd($data);
-
-                PaymentEntry::create([
-                            'part_sale_id'     => $sale->id,
-                            'customer_id'      => $sale->customer_id,
-                            'bill_no'          => $sale->bill_no,
-                            'amount'           => $sale->amount,
-                            'cd'               => $changedFields['cd'] ?? null,
-                            'product_return'   => $changedFields['product_return'] ?? null,
-                            'online_payment'   => $changedFields['online_payment'] ?? null,
-                            'amount_received'  => $changedFields['amount_received'] ?? null,
-                            'balance'          => $data['balance'],
-                            'remarks'          => $data['remarks'] ?? null,
-                            'status'           => $data['balance'] == 0 ? 'complete' : 'pending',
-                        ]);
-            }
-        }
-        return redirect()->back()->with('success', 'Sales updated successfully');
+        return redirect()
+            ->route('reportTable', $this->salesReportPreviewService->reportFilterQuery($filters))
+            ->with('success', 'Sales updated successfully');
     }
 
     public function salesManDetails(Request $request)

@@ -128,7 +128,7 @@
                                         @endif
                                         @if(is_accountant())
                                             <li>
-                                                <a class="dropdown-item {{ request()->routeIs('reportTable') ? 'active' : '' }}"
+                                                <a class="dropdown-item {{ request()->routeIs('reportTable') || request()->routeIs('sales-report.preview*') ? 'active' : '' }}"
                                                 href="{{ route('reportTable') }}">
                                                     <i class="bi bi-clipboard-data"></i> Salesman Collections
                                                 </a>
