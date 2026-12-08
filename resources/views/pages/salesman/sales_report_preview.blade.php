@@ -63,6 +63,7 @@
             <div class="mb-3">
                 <div><strong>Selected Salesman:</strong> {{ count($selectedSalesmen) ? implode(', ', $selectedSalesmen) : 'All' }}</div>
                 <div><strong>Selected Beats:</strong> {{ count($beatNames) ? implode(', ', $beatNames) : 'All' }}</div>
+                <div><strong>Date:</strong> {{ now()->format('d-m-Y') }}</div>
                 @if(!empty($filters['from_date']) || !empty($filters['to_date']))
                     <div>
                         <strong>Bill Date:</strong>
