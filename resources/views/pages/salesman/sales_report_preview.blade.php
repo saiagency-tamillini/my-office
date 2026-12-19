@@ -51,11 +51,6 @@
 
         <div class="preview-actions hide-print mb-3 d-flex flex-wrap gap-2">
             <button type="button" class="btn btn-info" onclick="printPage()">Print</button>
-            <form method="POST" action="{{ route('bulk-sale-update') }}" id="previewSaveForm" class="d-inline">
-                @csrf
-                <input type="hidden" name="preview_token" value="{{ $preview['token'] }}">
-                <button type="submit" class="btn btn-success" id="previewSaveBtn">Save</button>
-            </form>
             <a href="{{ route('sales-report.preview.excel') }}" class="btn btn-success">Download Excel</a>
         </div>
 
@@ -202,21 +197,5 @@
         function printPage() {
             window.print();
         }
-
-        document.addEventListener('DOMContentLoaded', function () {
-            const form = document.getElementById('previewSaveForm');
-            const btn = document.getElementById('previewSaveBtn');
-            if (!form || !btn) return;
-
-            form.addEventListener('submit', function (e) {
-                if (btn.dataset.submitted === '1') {
-                    e.preventDefault();
-                    return;
-                }
-                btn.dataset.submitted = '1';
-                btn.disabled = true;
-                btn.textContent = 'Saving...';
-            });
-        });
     </script>
 @endpush

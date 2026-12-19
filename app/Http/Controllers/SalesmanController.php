@@ -203,9 +203,13 @@ class SalesmanController extends Controller
 
     public function storeSalesReportPreview(Request $request)
     {
-        $this->salesReportPreviewService->buildAndStore($request);
+        $preview = $this->salesReportPreviewService->buildAndStore($request);
+        $request->merge(['preview_token' => $preview['token']]);
+        $this->salesReportPreviewService->saveFromPreview($request);
 
-        return redirect()->route('sales-report.preview');
+        return redirect()
+            ->route('sales-report.preview')
+            ->with('success', 'Sales updated successfully');
     }
 
     public function showSalesReportPreview()

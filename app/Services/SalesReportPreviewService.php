@@ -60,10 +60,6 @@ class SalesReportPreviewService
             return null;
         }
 
-        if (!empty($payload['saved'])) {
-            return null;
-        }
-
         return $payload;
     }
 
@@ -87,6 +83,10 @@ class SalesReportPreviewService
             throw ValidationException::withMessages([
                 'preview' => 'Invalid preview session. Please enter the report again.',
             ]);
+        }
+
+        if (!empty($payload['saved'])) {
+            return;
         }
 
         $lockKey = 'sales_report_save_' . Auth::id() . '_' . $payload['token'];
@@ -124,7 +124,8 @@ class SalesReportPreviewService
                 }
             });
 
-            $this->forget();
+            $payload['saved'] = true;
+            session([$this->sessionKey() => $payload]);
         } catch (\Throwable $e) {
             Cache::forget($lockKey);
             throw $e;
@@ -304,7 +305,7 @@ class SalesReportPreviewService
             'sales.*.cd' => 'nullable|numeric|min:0',
             'sales.*.product_return' => 'nullable|numeric|min:0',
             'sales.*.online_payment' => 'nullable|numeric|min:0',
-            'sales.*.amount_received' => 'nullable|numeric|min:0',
+            'sales.*.amount_received' => 'nullable|numeric',
             'sales.*.balance' => 'nullable|numeric',
             'denomination' => 'required|array',
             'denomination.den10' => 'nullable|integer|min:0',
