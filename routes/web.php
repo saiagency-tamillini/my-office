@@ -13,6 +13,7 @@ use App\Http\Controllers\UserController;
 use App\Http\Controllers\RouteMasterController;
 use App\Http\Controllers\MailReportController;
 use App\Http\Controllers\PaymentDetailsReportController;
+use App\Http\Controllers\CustomerWiseReportController;
 
 Route::get('/', function () {
     return view('welcome');
@@ -58,6 +59,8 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/salesman-details/pdf/{customer}', [SalesmanController::class, 'downloadPdf'])->name('salesman.pdf');
     Route::get('/bill-number-report', [App\Http\Controllers\SalesmanController::class, 'bill_number_report'])->name('bill.number.report');
     Route::get('/payment-details-report', [PaymentDetailsReportController::class, 'index'])->name('payment.details.report');
+    Route::get('/customer-wise-report', [CustomerWiseReportController::class, 'index'])->name('customer.wise.report');
+    Route::get('/customer-wise-report/download', [CustomerWiseReportController::class, 'download'])->name('customer.wise.report.download');
 
     Route::get('/trip-sheet', [fileController::CLASS, 'trip_sheet_report'])->name('trip.report');
     Route::get('/credit-details-popup', [fileController::class, 'credit_popup']);

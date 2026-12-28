@@ -104,7 +104,7 @@
                                 @endif
                                 <div class="nav-item dropdown">
                                     <a class="nav-link dropdown-toggle
-                                        {{ request()->routeIs('fileUpload') || request()->routeIs('party-sales.*') || request()->routeIs('reportTable') || request()->routeIs('trip.*') || request()->routeIs('payment.details.report') ? 'active' : '' }}"
+                                        {{ request()->routeIs('fileUpload') || request()->routeIs('party-sales.*') || request()->routeIs('reportTable') || request()->routeIs('trip.*') || request()->routeIs('payment.details.report') || request()->routeIs('customer.wise.report*') ? 'active' : '' }}"
                                     href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
                                         <i class="bi bi-bar-chart-fill"></i> MIS
                                     </a>
@@ -160,6 +160,12 @@
                                             <a class="dropdown-item {{ request()->routeIs('payment.details.report') ? 'active' : '' }}"
                                             href="{{ route('payment.details.report') }}">
                                                 <i class="bi bi-cash-stack"></i> Payment Details Report
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a class="dropdown-item {{ request()->routeIs('customer.wise.report*') ? 'active' : '' }}"
+                                            href="{{ route('customer.wise.report') }}">
+                                                <i class="bi bi-person-lines-fill"></i> Customer Wise Report
                                             </a>
                                         </li>
                                     </ul>
